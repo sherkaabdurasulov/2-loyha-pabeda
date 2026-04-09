@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manuchehr • Creative Software Engineer</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --neon: #7ee081;
+      --neon-glow: rgba(126, 224, 129, 0.4);
+      --dark: #050505;
+      --card-bg: rgba(255, 255, 255, 0.03);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+    }
+
+    ::selection {
+      background: var(--neon);
+      color: #000;
+    }
+
+    body {
+      background-color: var(--dark);
+      background-image: radial-gradient(circle at 25% 0%, rgba(126, 224, 129, 0.03) 0%, transparent 50%);
+      color: #fafafa;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+      padding-top: 100px;
+    }
+
+    /* === KURSOR EFFEKTLARI === */
+    #cursor-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--neon);
+      position: fixed;
+      border-radius: 50%;
+      z-index: 10000;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s;
+    }
+
+    #cursor-outline {
+      width: 40px;
+      height: 40px;
+      border: 1.5px solid var(--neon);
+      position: fixed;
+      border-radius: 50%;
+      z-index: 9999;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s, height 0.3s, background 0.3s, border 0.3s, box-shadow 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.5rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    #cursor-outline.active-card {
+      width: 80px;
+      height: 80px;
+      background: rgba(126, 224, 129, 0.1);
+      border-color: var(--neon);
+      box-shadow: 0 0 20px rgba(126, 224, 129, 0.4);
+    }
+    
+    #cursor-outline.active-btn {
+      width: 50px;
+      height: 50px;
+      border-color: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* === GLASSMORPHISM NAVBAR === */
+    .navbar-custom {
+      position: fixed;
+      top: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1050;
+      background: rgba(15, 15, 20, 0.8);
+      backdrop-filter: blur(15px);
+      border: 1px solid var(--border-color);
+      border-radius: 100px;
+      padding: 0.5rem 2rem;
+      width: auto;
+      min-width: 320px;
+    }
+    .navbar-brand { font-family: 'Space Grotesk', sans-serif; }
+    .nav-links { list-style: none; display: flex; gap: 2rem; margin: 0; padding: 0; }
+    .nav-links a { color: #a1a1aa; text-decoration: none; font-size: 0.9rem; transition: 0.3s; font-weight: 500; }
+    .nav-links a:hover { color: var(--neon); }
+
+    /* === HERO & BUTTONS === */
+    .hero-title { font-family: 'Space Grotesk', sans-serif; font-size: clamp(3rem, 10vw, 6rem); line-height: 1; font-weight: 800; }
+    
+    .btn-action {
+      padding: 0.9rem 2.2rem;
+      border-radius: 50px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      transition: var(--transition);
+      border: none;
+    }
+    
+    .btn-neon-glow {
+      background: var(--neon);
+      color: #000;
+      box-shadow: 0 0 15px rgba(126, 224, 129, 0.3);
+    }
+    .btn-neon-glow:hover {
+      background: transparent;
+      color: var(--neon);
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(126, 224, 129, 0.4);
+    }
+    
+    .btn-outline-custom {
+      border: 2px solid rgba(126, 224, 129, 0.5);
+      color: var(--neon);
+      background: transparent;
+    }
+    .btn-outline-custom:hover {
+      background: var(--neon);
+      color: #000;
+      transform: translateY(-5px);
+    }
+
+    /* === KARTALAR === */
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(15px);
+      border: 1px solid var(--border-color);
+      border-radius: 28px;
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+      transform-style: preserve-3d;
+    }
+    .glass-card:hover {
+      border-color: rgba(126, 224, 129, 0.3);
+      background: rgba(126, 224, 129, 0.02);
+    }
+
+    .card-img-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.05;
+      z-index: -1;
+      transition: 0.5s;
+    }
+
+    /* === INPUTS === */
+    .custom-input {
+      background: rgba(255, 255, 255, 0.05) !important;
+      border: 1px solid var(--border-color) !important;
+      border-radius: 12px !important;
+      color: #fff !important;
+      padding: 12px 20px !important;
+    }
+    .custom-input:focus {
+      border-color: var(--neon) !important;
+      box-shadow: 0 0 15px rgba(126, 224, 129, 0.2) !important;
+    }
+
+    /* === SOCIAL ICONS === */
+    .social-link {
+      color: #94a3b8;
+      font-size: 1.5rem;
+      transition: 0.4s;
+      text-decoration: none;
+      margin-left: 20px;
+    }
+    .social-link:hover {
+      color: var(--neon);
+      transform: translateY(-5px);
+    }
+
+    .neon-text {
+      color: var(--neon);
+    }
+
+    /* === ABOUT AVATAR + INFO (YANGI STIL) === */
+    .avatar-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+    .avatar-img {
+      width: 260px;
+      height: 260px;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 30px;
+      border: 3px solid var(--neon);
+      box-shadow: 0 0 30px rgba(126, 224, 129, 0.4);
+      transition: all 0.4s ease;
+      filter: brightness(1.05) contrast(1.05);
+    }
+    .avatar-img:hover {
+      transform: scale(1.02) translateY(-5px);
+      box-shadow: 0 0 40px rgba(126, 224, 129, 0.6);
+    }
+    .avatar-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: var(--neon);
+      color: #000;
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: bold;
+      border: 2px solid #000;
+    }
+    .skill-tag {
+      background: rgba(126, 224, 129, 0.12);
+      border: 1px solid rgba(126, 224, 129, 0.3);
+      border-radius: 100px;
+      padding: 6px 18px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--neon);
+      display: inline-block;
+      transition: 0.3s;
+    }
+    .skill-tag:hover {
+      background: rgba(126, 224, 129, 0.25);
+      transform: translateY(-2px);
+    }
+    .info-badge {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(5px);
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+    }
+    .highlight-text {
+      background: linear-gradient(120deg, rgba(126, 224, 129, 0.2), transparent);
+      padding: 0 8px;
+      border-left: 3px solid var(--neon);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor-dot"></div>
+  <div id="cursor-outline"></div>
+
+  <nav class="navbar-custom d-flex justify-content-between align-items-center" data-aos="fade-down">
+    <ul class="nav-links d-none d-md-flex">
+      <li><a href="#about" class="target-btn">Bosh sahifa</a></li>
+      <li><a href="#about-me" class="target-btn">Men haqimda</a></li>
+      <li><a href="#services" class="target-btn">Xizmatlar</a></li>
+      <li><a href="#contact" class="target-btn">Bog'lanish</a></li>
+    </ul>
+    
+  </nav>
+
+  <div class="container py-5 mt-5">
+    <header class="row min-vh-75 align-items-center g-5" id="about">
+      <div class="col-lg-7" data-aos="fade-up">
+        <div class="mb-3">
+          <span class="skill-tag"><i class="fas fa-code me-2"></i>Full Stack Developer</span>
+        </div>
+        <h1 class="hero-title fw-bold mb-4">
+          Partfolio egasi<br>
+          <span style="color:var(--neon)">Abdurasulov</span>
+        </h1>
+        <p class="lead text-secondary mb-5 col-md-10">
+          Men Full Stack muhandisman. Murakkab algoritmlarni chiroyli interfeyslarga aylantiraman. 
+          Innovatsion yechimlar va yuqori sifatli kod — mening ishimning asosi.
+        </p>
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="#contact" class="btn-action btn-neon-glow target-btn">
+            <i class="fas fa-paper-plane me-2"></i>Loyiha boshlash
+          </a>
+          <a href="#" class="btn-action btn-outline-custom target-btn">
+            <i class="fab fa-github me-2"></i>GitHub
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block text-center" data-aos="zoom-in" data-aos-delay="200">
+        <div class="avatar-wrapper">
+          <!-- SIZNING RASMINGIZ: image.png -->
+          <img src="https://sensorika.t8s.ru/Files/sensorika.t8s.ru/Photos/eu1j5tt5.pwi-150x150.jpg" alt="Manuchehr rasmi" class="avatar-img" style="width: 300px; height: 300px; border-radius: 30px;">
+          <div class="avatar-badge">
+            <i class="fas fa-crown"></i>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- === MEN HAQIMDA BO'LIMI (RASM BILAN TO'LIQ) === -->
+    <section class="py-5" data-aos="fade-up" id="about-me">
+      <div class="glass-card">
+        <div class="row g-5 align-items-center">
+          <div class="col-md-5 text-center text-md-start">
+            <!-- Kichik rasm versiyasi -->
+            <div class="avatar-wrapper mx-auto" style="display: inline-block;">
+              <img src="https://sensorika.t8s.ru/Files/sensorika.t8s.ru/Photos/eu1j5tt5.pwi-150x150.jpg" alt="Manuchehr profil rasmi" class="avatar-img" style="width: 220px; height: 220px; border-radius: 30px;">
+            </div>
+            <div class="mt-4 d-flex justify-content-center justify-content-md-start gap-2 flex-wrap">
+              <span class="skill-tag"><i class="fab fa-react me-1"></i>React</span>
+              <span class="skill-tag"><i class="fab fa-node-js me-1"></i>Node.js</span>
+              <span class="skill-tag"><i class="fab fa-python me-1"></i>Python</span>
+              <span class="skill-tag"><i class="fab fa-flutter me-1"></i>Flutter</span>
+              <span class="skill-tag"><i class="fas fa-brain me-1"></i>AI/ML</span>
+            </div>
+          </div>
+          <div class="col-md-7">
+            <h2 class="display-5 fw-bold mb-3">
+              Salom! Men <span class="neon-text">Sherzod</span>
+              <i class="fas fa-hand-peace ms-2" style="color: var(--neon);"></i>
+            </h2>
+            <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+              <span class="info-badge"><i class="fas fa-calendar-alt neon-text me-2"></i> 14 yosh</span>
+              <span class="info-badge"><i class="fas fa-map-marker-alt neon-text me-2"></i> Navoiy / Toshkent</span>
+              <span class="info-badge"><i class="fas fa-laptop-code neon-text me-2"></i> 5+ yil tajriba</span>
+            </div>
+            <p class="text-light-emphasis" style="font-size: 1.05rem; line-height: 1.6;">
+              Men — <strong class="neon-text">kreativ dasturiy ta'minot muhandisi</strong>, IT sohasida 5 yildan ortiq tajribaga egaman. 
+              Backend va frontend arxitekturasini mukammal bilaman. Startaplar va korporativ tizimlar uchun 
+              yuqori samarali, xavfsiz va interaktiv veb-ilovalar yarataman.
+            </p>
+            <div class="highlight-text p-3 my-3">
+              <i class="fas fa-quote-left neon-text me-2 opacity-75"></i> 
+              “Kod orqali dunyoni o‘zgartirish — bu san’at. Har bir loyihaga ijodiy yondashaman.”
+            </div>
+            <div class="row mt-3">
+              <div class="col-6">
+                <p><i class="fas fa-envelope neon-text me-2"></i> manuchehr@dev.uz</p>
+                <p><i class="fab fa-telegram neon-text me-2"></i> @manuchehr_coder</p>
+              </div>
+              <div class="col-6">
+                <p><i class="fas fa-phone-alt neon-text me-2"></i> +998 90 123 45 67</p>
+                <p><i class="fab fa-github neon-text me-2"></i> github.com/manuchehr</p>
+              </div>
+            </div>
+            <div class="mt-3">
+              <a href="#contact" class="btn-action btn-neon-glow target-btn" style="padding: 0.7rem 1.8rem;">
+                <i class="fas fa-comment-dots me-2"></i>Bog‘lanish
+              </a>
+              <a href="#" class="btn-action btn-outline-custom target-btn ms-3" style="padding: 0.7rem 1.8rem;">
+                <i class="fas fa-folder-open me-2"></i>Loyihalar
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATISTIKA -->
+    <section class="py-4" data-aos="fade-up">
+      <div class="glass-card target-card">
+        <div class="row text-center g-4">
+          <div class="col-6 col-md-3">
+            <h2 class="fw-bold mb-0 neon-text">50+</h2>
+            <p class="text-secondary small mb-0">Loyihalar</p>
+          </div>
+          <div class="col-6 col-md-3">
+            <h2 class="fw-bold mb-0 neon-text">12+</h2>
+            <p class="text-secondary small mb-0">Mijozlar</p>
+          </div>
+          <div class="col-6 col-md-3">
+            <h2 class="fw-bold mb-0 neon-text">2k+</h2>
+            <p class="text-secondary small mb-0">Commits</p>
+          </div>
+          <div class="col-6 col-md-3">
+            <h2 class="fw-bold mb-0 neon-text">5y</h2>
+            <p class="text-secondary small mb-0">Tajriba</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- XIZMATLAR -->
+    <section id="services" class="py-5">
+      <h2 class="display-4 fw-bold mb-5" data-aos="fade-right">
+        Mening <span style="color:var(--neon)">Xizmatlarim</span>
+        <i class="fas fa-cogs ms-3 fs-3" style="color: var(--neon);"></i>
+      </h2>
+      <div class="row g-4">
+        <div class="col-md-4" data-aos="fade-up">
+          <div class="glass-card target-card text-center">
+            <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=400" class="card-img-bg" alt="">
+            <i class="fas fa-laptop-code mb-4 fs-1 neon-text"></i>
+            <h4>Web Development</h4>
+            <p class="text-secondary small">React, Next.js, Node.js orqali zamonaviy tizimlar.</p>
+          </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+          <div class="glass-card target-card text-center">
+            <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=400" class="card-img-bg" alt="">
+            <i class="fas fa-mobile-alt mb-4 fs-1 neon-text"></i>
+            <h4>Mobile Apps</h4>
+            <p class="text-secondary small">Flutter va React Native yordamida universal ilovalar.</p>
+          </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+          <div class="glass-card target-card text-center">
+            <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=400" class="card-img-bg" alt="">
+            <i class="fas fa-server mb-4 fs-1 neon-text"></i>
+            <h4>Backend & API</h4>
+            <p class="text-secondary small">Xavfsiz va mustahkam API arxitekturasi, microservices.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QIZIQARLI FAKTLAR -->
+    <section class="py-3" data-aos="fade-up">
+      <div class="glass-card text-center">
+        <h3 class="fw-bold"><span class="neon-text">⚡</span> Qiziqarli faktlar</h3>
+        <div class="row mt-4">
+          <div class="col-sm-4 mb-3"><i class="fas fa-code-branch neon-text fs-2"></i><p class="mt-2">200+ ochiq kodli hissa</p></div>
+          <div class="col-sm-4 mb-3"><i class="fas fa-globe neon-text fs-2"></i><p class="mt-2">10+ xalqaro konferensiya</p></div>
+          <div class="col-sm-4 mb-3"><i class="fas fa-mug-hot neon-text fs-2"></i><p class="mt-2">Kuniga 4 stakan kofe</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KONTAKT -->
+    <section id="contact" class="py-5" data-aos="fade-up">
+      <div class="glass-card">
+        <div class="row g-5 align-items-center">
+          <div class="col-lg-6">
+            <h2 class="display-5 fw-bold mb-3">Keling, birga <br><span class="neon-text">ishlaymiz!</span></h2>
+            <p class="text-secondary mb-4">Savollaringiz bormi? Formani to'ldiring va men tez orada javob beraman.</p>
+            <div class="mt-4">
+              <p><i class="fas fa-envelope me-3 neon-text"></i> hello@manuchehr.me</p>
+              <p><i class="fab fa-telegram me-3 neon-text"></i> @manuchehr_dev</p>
+              <div class="mt-4">
+                <a href="#" class="social-link target-btn"><i class="fab fa-github"></i></a>
+                <a href="#" class="social-link target-btn"><i class="fab fa-linkedin"></i></a>
+                <a href="#" class="social-link target-btn"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="social-link target-btn"><i class="fab fa-telegram"></i></a>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <form id="contactForm">
+              <div class="mb-3"><input type="text" class="form-control custom-input target-btn" placeholder="Ismingiz" id="nameInput"></div>
+              <div class="mb-3"><input type="email" class="form-control custom-input target-btn" placeholder="Emailingiz" id="emailInput"></div>
+              <div class="mb-3"><textarea class="form-control custom-input target-btn" rows="4" placeholder="Xabaringiz" id="msgInput"></textarea></div>
+              <button type="submit" class="btn-action btn-neon-glow w-100 py-3 target-btn">
+                <i class="fas fa-paper-plane me-2"></i>Yuborish
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="py-5 mt-5 border-top border-secondary">
+      <div class="row align-items-center">
+        <div class="col-md-6 text-center text-md-start">
+          <p class="mb-0 text-secondary small">© 2026 Manuchehr — Creative Software Engineer</p>
+        </div>
+        <div class="col-md-6 text-center text-md-end mt-3 mt-md-0">
+          <a href="#" class="text-secondary text-decoration-none me-3 small">Privacy</a>
+          <a href="#" class="text-secondary text-decoration-none small">Terms</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    AOS.init({ duration: 1000, once: true, offset: 100 });
+
+    // Kursor effektlari
+    const dot = document.getElementById('cursor-dot'), outline = document.getElementById('cursor-outline');
+    let x = 0, y = 0, ax = 0, ay = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      ax = e.clientX; ay = e.clientY;
+      dot.style.top = `${ay}px`; dot.style.left = `${ax}px`;
+    });
+
+    function animateCursor() {
+      x += (ax - x) * 0.15; y += (ay - y) * 0.15;
+      outline.style.top = `${y}px`; outline.style.left = `${x}px`;
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    // Kartalar hover effekti
+    document.querySelectorAll('.target-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        outline.classList.add('active-card'); outline.innerHTML = 'VIEW';
+        dot.style.background = '#fff';
+        const rect = card.getBoundingClientRect();
+        const rx = (e.clientX - (rect.left + rect.width / 2)) / 15;
+        const ry = (e.clientY - (rect.top + rect.height / 2)) / 15;
+        card.style.transform = `perspective(1000px) rotateX(${-ry}deg) rotateY(${rx}deg) translateY(-5px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        outline.classList.remove('active-card'); outline.innerHTML = '';
+        dot.style.background = 'var(--neon)'; card.style.transform = 'translateY(0)';
+      });
+    });
+
+    // Tugmalar hover effekti
+    document.querySelectorAll('.target-btn').forEach(btn => {
+      btn.addEventListener('mouseenter', () => {
+        outline.classList.add('active-btn'); outline.innerHTML = 'GO';
+        dot.style.opacity = '0';
+      });
+      btn.addEventListener('mouseleave', () => {
+        outline.classList.remove('active-btn'); outline.innerHTML = '';
+        dot.style.opacity = '1';
+      });
+    });
+
+    // Contact form
+    const contactForm = document.getElementById('contactForm');
+    if(contactForm) {
+      contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('nameInput')?.value.trim() || '';
+        const email = document.getElementById('emailInput')?.value.trim() || '';
+        const msg = document.getElementById('msgInput')?.value.trim() || '';
+        if(!name || !email || !msg) {
+          alert('Iltimos, barcha maydonlarni to‘ldiring!');
+        } else if(!email.includes('@')) {
+          alert('Iltimos, to‘g‘ri email kiriting!');
+        } else {
+          alert(`✅ Rahmat ${name}! Xabaringiz qabul qilindi. Tez orada javob beraman.`);
+          contactForm.reset();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
